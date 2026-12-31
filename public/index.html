@@ -175,7 +175,7 @@ function render(fresh={}){
     app.innerHTML=`<h1>TBPL</h1><p class="c">Throw Bowlers Premiere League auction</p>
     ${old?`<div class="panel c"><h2>You were in room ${old.code}</h2><button data-back>Rejoin auction as ${old.team}</button></div>`:''}
     <h2 class="c">Pick the mode</h2>
-    <div class="tabs">${[3,5].map(n=>`<button class="${mode===n?'on':''}" data-mode="${n}">${n} teams: ${n===3?'80 Cr, 9':'50 Cr, 5'} players</button>`).join('')}</div>
+    <div class="tabs">${[3,5].map(n=>`<button class="${mode===n?'on':''}" data-mode="${n}">${n} teams: ${n===3?'60 Cr, 9':'40 Cr, 5'} players</button>`).join('')}</div>
     <h2 class="c">Pick your team</h2>
     <div class="row">${T.map(t=>`<button class="team ${pick===t?'on':''}" ${col(t)} data-pick="${t}">${t}</button>`).join('')}</div>
     <div class="panel c"><h2>Play solo</h2><p>You against ${mode-1} AI teams.</p><button data-new="1">Start solo auction</button></div>

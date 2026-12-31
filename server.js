@@ -115,7 +115,7 @@ const {Server}=require('socket.io');
 const web=http.createServer((q,r)=>{r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});r.end(fs.readFileSync(path.join(__dirname,'public','index.html')))});
 const io=new Server(web);
 // settings for each mode: team names, players per team, purse, players left out
-const MODES={3:{teams:['CSK','RCB','SRH'],size:9,purse:8000,skip:[]},5:{teams:['CSK','RCB','SRH','MI','KKR'],size:5,purse:5000,skip:['Sudheer','Suresh']}};
+const MODES={3:{teams:['CSK','RCB','SRH'],size:9,purse:6000,skip:[]},5:{teams:['CSK','RCB','SRH','MI','KKR'],size:5,purse:4000,skip:['Sudheer','Suresh']}};
 const TIMER=10000; // money is in lakhs: 100 = 1 cr
 const AR='All Rounder',BAT='Batting All Rounder',BOWL='Bowling All Rounder',WK='Wicket Keeper Batter',B='Batter',BW='Bowler';
 const A=[['Tharun',AR],['Balu',BAT],['Chanti',AR],['Sharath',BAT],['Ganesh',AR],['Shankar',BAT],['Nagesh',AR],['Venu',BOWL],['Negendra (Babai)',BAT],['Sudheer',BOWL]];
