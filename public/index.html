@@ -33,9 +33,18 @@ function beep(f,d=.12,type='triangle',wait=0){
   o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);
 }
 addEventListener('pointerdown',()=>{ac=ac||new AudioContext();ac.resume()});
-function entered(r){if(r.error){err=r.error;return render()}me=r;err='';sessionStorage.tbpl=JSON.stringify(r);render()}
-function home(){sessionStorage.removeItem('tbpl');location.reload()}
-io_.on('connect',()=>{const s=sessionStorage.tbpl&&JSON.parse(sessionStorage.tbpl);if(s)io_.emit('rejoin',s,r=>r.error?home():entered(r))});
+// keeps the Back button from leaving the auction
+function guard(){if(!history.state)history.pushState({tbpl:1},'')}
+addEventListener('popstate',()=>{if(me){guard();tab='Auction';render()}});
+addEventListener('beforeunload',e=>{if(me&&S&&S.phase!=='done'){e.preventDefault();e.returnValue=''}});
+function entered(r){if(r.error){err=r.error;return render()}me=r;err='';sessionStorage.tbpl=localStorage.tbpl=JSON.stringify(r);guard();render()}
+function home(){me=null;sessionStorage.removeItem('tbpl');localStorage.removeItem('tbpl');location.reload()}
+function rejoin(saved){io_.emit('rejoin',JSON.parse(saved),r=>{
+  if(!r.error)return entered(r);
+  me=S=null;sessionStorage.removeItem('tbpl');localStorage.removeItem('tbpl');
+  err='That auction is no longer running.';render();
+})}
+io_.on('connect',()=>{const s=sessionStorage.tbpl;if(s)rejoin(s)});
 io_.on('state',s=>{
   const key=s.cur?s.cur.name+s.round:'';
   const fresh={card:key!==last.key,price:s.bid!==last.bid&&s.bid>0};
@@ -51,7 +60,10 @@ function confetti(t){for(let i=0;i<70;i++){const e=document.createElement('i');e
 const table=(rows,empty)=>rows.length?`<table>${rows.join('')}</table>`:`<p>${empty}</p>`;
 const row=(p,right)=>`<tr><td><b>${p.name}</b><small>${p.role||''} ${p.cat?'· Category '+p.cat:''}</small></td><td>${right}</td></tr>`;
 function render(fresh={}){
-  if(!me||!S){app.innerHTML=`<h1>TBPL</h1><p class="c">Throw Bowlers Premiere League auction</p><h2 class="c">Pick your team</h2>
+  if(!me||!S){const old=localStorage.tbpl&&JSON.parse(localStorage.tbpl);
+    app.innerHTML=`<h1>TBPL</h1><p class="c">Throw Bowlers Premiere League auction</p>
+    ${old?`<div class="panel c"><h2>You were in room ${old.code}</h2><button data-back>Rejoin auction as ${old.team}</button></div>`:''}
+    <h2 class="c">Pick your team</h2>
     <div class="row">${T.map(t=>`<button class="team ${pick===t?'on':''}" ${col(t)} data-pick="${t}">${t}</button>`).join('')}</div>
     <div class="panel c"><h2>Play solo</h2><p>You against two AI teams.</p><button data-new="1">Start solo auction</button></div>
     <div class="panel c"><h2>Play with friends</h2><p>Create a room and share the code.</p><button data-new="0">Create room</button>
@@ -76,6 +88,8 @@ function render(fresh={}){
   tick();
 }
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(me)guard();
+  if('back' in d)rejoin(localStorage.tbpl);
   if(d.pick){pick=d.pick;beep(700);render()}
   if(d.new!==undefined)io_.emit('create',{team:pick,solo:d.new==='1'},entered);
   if('join' in d)io_.emit('join',{team:pick,code:document.getElementById('code').value.trim()},entered);
